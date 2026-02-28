@@ -12,27 +12,17 @@ dist
 dist-ssr
 *.local
 
-# Editor directories and files
-.vscode/*
-!.vscode/extensions.json
-.idea
-.DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
 # Node
 node_modules/
 dist/
 build/
 
-# Environment
-.env
-
 # Python
 __pycache__/
 *.pyc
+
+# Environment
+.env
 
 # OS
 .DS_Store
