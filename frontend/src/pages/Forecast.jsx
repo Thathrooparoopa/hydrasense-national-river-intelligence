@@ -1,173 +1,139 @@
-import { useState } from "react";
-import { FiBell, FiMenu, FiChevronDown } from "react-icons/fi";
-import { useAuth } from "../context/AuthContext";
-import { useNavigate } from "react-router-dom";
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer
+} from "recharts";
 
-function Topbar({ toggleSidebar }) {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
-  const [open, setOpen] = useState(false);
-
-  const handleLogout = () => {
-    logout();
-    navigate("/login");
-  };
+function Forecast() {
+  const forecastData = [
+    { day: "Mon", risk: 65 },
+    { day: "Tue", risk: 72 },
+    { day: "Wed", risk: 80 },
+    { day: "Thu", risk: 78 },
+    { day: "Fri", risk: 85 },
+    { day: "Sat", risk: 88 },
+    { day: "Sun", risk: 92 }
+  ];
 
   return (
-    <div style={styles.topbar}>
-      {/* Left Section */}
-      <FiMenu
-        size={22}
-        style={{ cursor: "pointer" }}
-        onClick={toggleSidebar}
-      />
+    <div>
+      <h2 style={styles.pageTitle}>7-Day Risk Forecast</h2>
 
-      {/* Right Section */}
-      <div style={styles.rightSection}>
-        {/* Notifications */}
-        <div style={styles.notification}>
-          <FiBell size={20} />
-          <span style={styles.badge}>3</span>
+      {/* Summary Cards */}
+      <div style={styles.cardContainer}>
+        <div style={styles.card}>
+          <h4>Highest Risk</h4>
+          <p style={styles.cardValue}>92</p>
         </div>
 
-        {/* Profile Section */}
-        <div style={styles.profileContainer}>
-          <div
-            style={styles.profile}
-            onClick={() => setOpen(!open)}
-          >
-            <div style={styles.avatar}>
-              {user?.role?.charAt(0).toUpperCase()}
-            </div>
-
-            <div style={styles.userInfo}>
-              <span style={styles.name}>
-                {user?.name || "User"}
-              </span>
-              <span style={styles.role}>
-                {user?.role}
-              </span>
-            </div>
-
-            <FiChevronDown size={16} />
-          </div>
-
-          {/* Dropdown */}
-          {open && (
-            <div style={styles.dropdown}>
-              <button
-                style={styles.dropdownItem}
-                onClick={() => navigate("/profile")}
-              >
-                Profile
-              </button>
-
-              <button
-                style={styles.dropdownItem}
-                onClick={handleLogout}
-              >
-                Logout
-              </button>
-            </div>
-          )}
+        <div style={styles.card}>
+          <h4>Average Risk</h4>
+          <p style={styles.cardValue}>80</p>
         </div>
+
+        <div style={styles.card}>
+          <h4>Trend</h4>
+          <p style={styles.cardValue}>Rising ↑</p>
+        </div>
+      </div>
+
+      {/* Chart */}
+      <div style={styles.chartContainer}>
+        <ResponsiveContainer width="100%" height={300}>
+          <LineChart data={forecastData}>
+            <CartesianGrid strokeDasharray="3 3" />
+            <XAxis dataKey="day" />
+            <YAxis />
+            <Tooltip />
+            <Line
+              type="monotone"
+              dataKey="risk"
+              stroke="#2563eb"
+              strokeWidth={3}
+            />
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
+
+      {/* Forecast Table */}
+      <div style={styles.tableContainer}>
+        <h3>Detailed Forecast</h3>
+        <table style={styles.table}>
+          <thead>
+            <tr>
+              <th>Day</th>
+              <th>Predicted Risk</th>
+              <th>Alert Level</th>
+            </tr>
+          </thead>
+          <tbody>
+            {forecastData.map((item, index) => (
+              <tr key={index}>
+                <td>{item.day}</td>
+                <td>{item.risk}</td>
+                <td style={{ color: item.risk > 85 ? "red" : "orange" }}>
+                  {item.risk > 85 ? "Emergency" : "Warning"}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   );
 }
 
 const styles = {
-  topbar: {
-    height: "60px",
-    background: "white",
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    padding: "0 25px",
-    borderRadius: "12px",
-    boxShadow: "0 4px 15px rgba(0,0,0,0.06)",
+  pageTitle: {
+    fontSize: "26px",
+    fontWeight: "600",
     marginBottom: "30px"
   },
 
-  rightSection: {
+  cardContainer: {
     display: "flex",
-    alignItems: "center",
-    gap: "25px"
+    gap: "20px",
+    marginBottom: "30px"
   },
 
-  notification: {
-    position: "relative",
-    cursor: "pointer"
-  },
-
-  badge: {
-    position: "absolute",
-    top: "-6px",
-    right: "-8px",
-    background: "#ef4444",
-    color: "white",
-    fontSize: "12px",
-    padding: "2px 6px",
-    borderRadius: "50%"
-  },
-
-  profileContainer: {
-    position: "relative"
-  },
-
-  profile: {
-    display: "flex",
-    alignItems: "center",
-    gap: "10px",
-    cursor: "pointer"
-  },
-
-  avatar: {
-    width: "35px",
-    height: "35px",
-    borderRadius: "50%",
-    background: "#2563eb",
-    color: "white",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    fontWeight: "bold"
-  },
-
-  userInfo: {
-    display: "flex",
-    flexDirection: "column",
-    fontSize: "12px"
-  },
-
-  name: {
-    fontWeight: "600"
-  },
-
-  role: {
-    color: "#64748b"
-  },
-
-  dropdown: {
-    position: "absolute",
-    top: "55px",
-    right: "0",
+  card: {
+    flex: 1,
     background: "white",
-    borderRadius: "10px",
-    boxShadow: "0 10px 25px rgba(0,0,0,0.1)",
-    padding: "10px",
-    width: "140px"
+    padding: "20px",
+    borderRadius: "12px",
+    boxShadow: "0 10px 25px rgba(0,0,0,0.05)"
   },
 
-  dropdownItem: {
+  cardValue: {
+    fontSize: "24px",
+    fontWeight: "bold",
+    marginTop: "10px"
+  },
+
+  chartContainer: {
+    background: "white",
+    padding: "20px",
+    borderRadius: "12px",
+    boxShadow: "0 10px 25px rgba(0,0,0,0.05)",
+    marginBottom: "30px"
+  },
+
+  tableContainer: {
+    background: "white",
+    padding: "20px",
+    borderRadius: "12px",
+    boxShadow: "0 10px 25px rgba(0,0,0,0.05)"
+  },
+
+  table: {
     width: "100%",
-    padding: "8px 10px",
-    background: "none",
-    border: "none",
-    textAlign: "left",
-    cursor: "pointer",
-    borderRadius: "6px"
+    borderCollapse: "collapse",
+    marginTop: "10px"
   }
 };
 
-export default Topbar;
+export default Forecast;
